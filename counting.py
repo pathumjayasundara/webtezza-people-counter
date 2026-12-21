@@ -50,9 +50,15 @@ def update_tracks(state, detections, frame, cfg):
         # Hysteresis: inside the deadband nothing changes
         side = 1 if d > cfg["eps"] else -1 if d < -cfg["eps"] else 0
         if side == 0 or side == t["side"]:
+            t["pending"] = 0
             continue
         if t["side"] == 0:                              # first confident side: no count
             t["side"] = side
+            continue
+        # Confirmation: the new side must hold for several sightings in a row, so a box
+        # bottom that dips over the line for a moment (occlusion) is not a crossing
+        t["pending"] = t.get("pending", 0) + 1
+        if t["pending"] < cfg["confirm"]:
             continue
         # Cooldown: keep the old side, so a real return is delayed, not lost
         if frame - t["counted_at"] < cfg["cooldown"]:
@@ -82,4 +88,5 @@ def make_config(shape, fps, line, flip, hysteresis_pct):
     return {"a": a, "b": b, "fps": fps, "in_sign": -1 if flip else 1,
             "eps": max(8.0, hysteresis_pct / 100 * diag),       # [TUNE] deadband
             "cooldown": max(5, int(fps * 0.3)),                 # [TUNE] cooldown
+            "confirm": max(3, int(fps * 0.27)),                  # [TUNE] confirmation
             "lost_frames": int(fps * 0.8), "match_px": 0.04 * diag}
