@@ -22,13 +22,31 @@ flowchart LR
     D --> E[Annotated H.264 video<br/>+ event log]
 ```
 
-## 🚀 Quick start
+## 🚀 Setup
+Requires Python 3.11 or newer (the hosted app runs 3.14).
 ```
+git clone https://github.com/pathumjayasundara/webtezza-people-counter
+cd webtezza-people-counter
+python -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 streamlit run app.py
 python test_counting.py     # counting rule tests
 ```
-The hosted app runs Python 3.14. `packages.txt` lists the Linux system libraries. Model weights download on first run.
+Model weights download on first run.
+
+**How to use:** upload an MP4, choose a line preset or enter A and B as percentages of the frame, check the IN arrow in the preview (use **Flip IN direction** if needed), then press **Run counting**.
+
+## 📦 Dependencies
+| Package | Purpose |
+|---|---|
+| ultralytics, torch, torchvision (CPU) | YOLOv8 detection and ByteTrack |
+| lap | Track assignment |
+| opencv-python-headless, numpy | Video reading and drawing |
+| imageio-ffmpeg | H.264 encoding for browser playback |
+| streamlit, pandas, psutil | Web UI, event table, performance report |
+
+`packages.txt` lists the Linux system libraries (`libgl1`, `libglib2.0-0`).
 
 ## 🧠 Model and tracker
 | Choice | Setting | Reason |
@@ -50,12 +68,18 @@ The hosted app runs Python 3.14. `packages.txt` lists the Linux system libraries
 Turning back before confirming the other side counts nothing. Entering and then leaving counts 1 IN and 1 OUT. State is kept per person, so simultaneous and opposite crossings are independent.
 
 ## 🧪 Test summary
-| Clip | Manual IN / OUT | App IN / OUT | Time, speed | Notes |
-|---|---|---|---|---|
-| 1: crowded walkway, 1280×720, ~10 s | _ / _ | 7 / 6 | 28.3 s, 11 FPS | Line 10,72 → 90,72 |
-| 2: | _ / _ | _ / _ | | |
+Expected counts are manual counts made by watching each clip against the same line. Common settings: YOLOv8n, confidence 0.25.
 
-**Failures found on clip 1**
+| Clip | Expected IN / OUT | App IN / OUT | Settings | Run on |
+|---|---|---|---|---|
+| 1: crowded indoor walkway, 1280×720, ~10.6 s | __ / __ | 8 / 7 | image size 480, line 10,72 → 90,72 | Hosted app |
+| 2: CCTV street scene, 1280×720, first 15 s | __ / __ | 4 / 1 | image size 416, line 10,60 → 90,60 | Local, 1 CPU core |
+
+**Observations**
+- Clip 1 is sensitive to settings. With image size 416, a line at 72% gave 7 / 6 and a line at 60% gave 4 / 1 (local runs).
+- Clip 2 begins with a title card, so only part of the 15 s contains people.
+
+**Failures found on clip 1 during development**
 
 | Case | Effect on totals | Status |
 |---|---|---|
@@ -63,7 +87,14 @@ Turning back before confirming the other side counts nothing. Entering and then 
 | ID 273: lower body hidden mid-track | +1 false OUT | Fixed by occlusion guard |
 | ID 273: first seen with lower body hidden | +1 false IN | **Still open** |
 
-Hosting: Streamlit Community Cloud, CPU inference, peak process memory about 0.75–1.3 GB across runs.
+## ⏱️ Performance and environment
+| Item | Value (hosted app, clip 1, image size 480) |
+|---|---|
+| Processing time | 15.5 s for 310 frames (20 FPS) |
+| Hosting | Streamlit Community Cloud, CPU inference |
+| Environment | Linux x86_64, Python 3.14.11 |
+| Host reported by the app | 16 CPU cores, 135.1 GB RAM (shared host, not all available to the app) |
+| Peak process memory | 887 MB |
 
 ## ⚠️ Known limitations
 - Crowds hide feet and fragment IDs, which can add or miss counts.
@@ -78,6 +109,8 @@ Hosting: Streamlit Community Cloud, CPU inference, peak process memory about 0.7
 app.py              UI and video processing
 counting.py         counting rules (no OpenCV or YOLO imports)
 test_counting.py    tests for the rules
+DEPLOYMENT.md       hosting steps
+assets/             README banner
 requirements.txt    Python packages
 packages.txt        system libraries
 .streamlit/         upload limit and theme
