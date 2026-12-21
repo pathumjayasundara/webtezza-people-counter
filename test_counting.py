@@ -20,7 +20,8 @@ CASES = {
     "enter then exit": (run(DOWN + DOWN[::-1]), (1, 1)),
     "turns back": (run(list(range(300, 440, 10)) + list(range(440, 300, -10))), (0, 0)),
     "jitter on line": (run([425, 440] * 20), (0, 0)),
-    "fast movement": (run([300, 600]), (1, 0)),
+    "fast movement": (run([300] + [600] * 10), (1, 0)),
+    "brief dip over line": (run([400] * 5 + [460] * 6 + [400] * 10), (0, 0)),
     "opposite directions together": (run(DOWN, DOWN[::-1]), (1, 1)),
 }
 
