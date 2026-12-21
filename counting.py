@@ -40,6 +40,16 @@ def update_tracks(state, detections, frame, cfg):
                 "side": 0, "p": p, "d": d, "cross": None, "counted_at": -10**9, "seen": frame}
         t = tracks[tid]
 
+        # Occlusion: a box that suddenly gets much shorter has lost its feet, so its bottom
+        # is not trusted. After about 1 s the new height is accepted as real.
+        height = box[3] - box[1]
+        usual = t.get("h", height)
+        if height < 0.75 * usual and t.get("short", 0) < cfg["fps"]:    # [TUNE] occlusion
+            t["short"] = t.get("short", 0) + 1
+            t["seen"] = frame
+            continue
+        t["short"], t["h"] = 0, 0.8 * usual + 0.2 * height
+
         # Path crossed the infinite line since the last sighting: interpolate where
         if (t["d"] > 0) != (d > 0):
             alpha = t["d"] / (t["d"] - d)               # alpha = d1 / (d1 - d2)
