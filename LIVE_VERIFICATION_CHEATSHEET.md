@@ -1,5 +1,5 @@
 # Live verification
-Find each tag with Ctrl+F in `app.py`, edit, save, rerun.
+Geometry, `make_config` and `[REF]`, `[DIR]`, `[TUNE]` are in `counting.py`; the rest is in `app.py`. Find each tag with Ctrl+F, edit, save, rerun.
 
 | Change | Function / tag | Edit |
 |---|---|---|
@@ -7,7 +7,7 @@ Find each tag with Ctrl+F in `app.py`, edit, save, rerun.
 | Flip IN/OUT | sidebar checkbox; in code `make_config` `"in_sign"` | `1 if flip else -1` |
 | Confidence | `main`, `[CONF]` | sidebar slider, or its default `0.25` |
 | Image size | `main`, `[IMGSZ]` | sidebar, or `index=1` (416) |
-| BoT-SORT | top, `[TRACKER]` | `TRACKER = "botsort.yaml"` |
+| BoT-SORT | top of `app.py`, `[TRACKER]` | `TRACKER = "botsort.yaml"` |
 | YOLO model | `main`, `[MODEL]` | sidebar dropdown |
 | Deadband | `make_config`, `[TUNE]` | sidebar slider, or the floor `8.0` |
 | Cooldown | `make_config`, `[TUNE]` | `max(5, int(fps * 0.3))` |

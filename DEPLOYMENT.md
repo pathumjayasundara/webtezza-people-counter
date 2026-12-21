@@ -23,7 +23,7 @@ Do not commit credentials, tokens, private videos or large weights (official wei
 ## Hugging Face Spaces (not free for this app)
 The Streamlit SDK is no longer offered, and creating a Docker Space needs a paid plan (PRO, Team or Enterprise). If you have one:
 1. New Space, SDK Docker, hardware CPU basic.
-2. Upload `app.py`, `requirements.txt`, `packages.txt`, `.streamlit/config.toml`, `README.md` and this `Dockerfile`:
+2. Upload `app.py`, `counting.py`, `requirements.txt`, `packages.txt`, `.streamlit/config.toml`, `README.md` and this `Dockerfile`:
 ```
 FROM python:3.11-slim
 WORKDIR /app
