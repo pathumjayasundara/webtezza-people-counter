@@ -167,8 +167,9 @@ def process_video(path, workdir, model_path, line, flip, hysteresis_pct, conf, i
 
 # ---------------- UI ----------------
 def main():
-    st.set_page_config(page_title="People Counter", layout="wide")
-    st.title("People Detection, Tracking & Bidirectional Counting")
+    st.set_page_config(page_title="People Counter", page_icon="🚶", layout="wide")
+    st.title("🚶 People Flow Counter")
+    st.caption("YOLO detection · ByteTrack tracking · bidirectional line counting")
     for k, v in zip(COORDS, PRESETS[next(iter(PRESETS))]):
         st.session_state.setdefault(k, v)
 
@@ -181,10 +182,13 @@ def main():
         st.session_state["preset"] = "Custom"
 
     with st.sidebar:
+        st.subheader("Detection")
         choice = st.selectbox("Model", ["yolov8n.pt", "yolov8s.pt", "yolov8m.pt", "Custom path"])   # [MODEL]
         model_path = st.text_input("Weights file", "yolov8n.pt") if choice == "Custom path" else choice
         conf = st.slider("Confidence", 0.10, 0.80, 0.25, 0.05)                      # [CONF]
         imgsz = st.selectbox("Image size", [320, 416, 480, 640], index=1)           # [IMGSZ]
+        st.divider()
+        st.subheader("Counting line")
         st.selectbox("Line preset", list(PRESETS), key="preset", on_change=apply_preset)
         st.caption("Counting line, % of frame (0,0 = top-left)")
         line = [st.number_input(k, 0, 100, key=k, on_change=to_custom) for k in COORDS]
@@ -230,18 +234,21 @@ def main():
 
     r = st.session_state.get("result")
     if r:
+        st.divider()
         c1, c2, c3 = st.columns(3)
-        c1.metric("IN", r["IN"])
-        c2.metric("OUT", r["OUT"])
-        c3.metric("Total crossings", r["IN"] + r["OUT"])
-        st.video(r["video"])
-        st.download_button("Download annotated video", r["video"], "annotated.mp4", "video/mp4")
-        st.subheader("Crossing events")
-        df = pd.DataFrame(r["log"], columns=["track_id", "direction", "frame", "time_s"])
-        st.dataframe(df, hide_index=True)
-        st.download_button("Download CSV", df.to_csv(index=False), "crossings.csv", "text/csv")
-        st.subheader("Performance and environment")
-        st.table(pd.DataFrame({"Value": {k: str(v) for k, v in r["stats"].items()}}))
+        c1.container(border=True).metric("IN", r["IN"])
+        c2.container(border=True).metric("OUT", r["OUT"])
+        c3.container(border=True).metric("Total crossings", r["IN"] + r["OUT"])
+        video_tab, events_tab, perf_tab = st.tabs(["Annotated video", "Crossing events", "Performance"])
+        with video_tab:
+            st.video(r["video"])
+            st.download_button("Download annotated video", r["video"], "annotated.mp4", "video/mp4")
+        with events_tab:
+            df = pd.DataFrame(r["log"], columns=["track_id", "direction", "frame", "time_s"])
+            st.dataframe(df, hide_index=True)
+            st.download_button("Download CSV", df.to_csv(index=False), "crossings.csv", "text/csv")
+        with perf_tab:
+            st.table(pd.DataFrame({"Value": {k: str(v) for k, v in r["stats"].items()}}))
 
 
 if __name__ == "__main__":
