@@ -72,8 +72,8 @@ Expected counts are manual counts made by watching each clip against the same li
 
 | Clip | Expected IN / OUT | App IN / OUT | Settings | Run on |
 |---|---|---|---|---|
-| 1: crowded indoor walkway, 1280×720, ~10.6 s | __ / __ | 8 / 7 | image size 480, line 10,72 → 90,72 | Hosted app |
-| 2: CCTV street scene, 1280×720, first 15 s | __ / __ | 4 / 1 | image size 416, line 10,60 → 90,60 | Local, 1 CPU core |
+| 1: crowded indoor walkway, 1280×720, ~10.6 s | 7 /7  | 8 / 7 | image size 480, line 10,72 → 90,72 | Hosted app |
+| 2: CCTV street scene, 1280×720, first 15 s |  4 / 1 | 4 / 1 | image size 416, line 10,60 → 90,60 | Local, 1 CPU core |
 
 **Observations**
 - Clip 1 is sensitive to settings. With image size 416, a line at 72% gave 7 / 6 and a line at 60% gave 4 / 1 (local runs).
